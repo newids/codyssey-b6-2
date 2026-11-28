@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ memo.title }} · 나의 메모 앱{% endblock %}
+{% block content %}
+<article class="card">
+  <h1>{% if memo.is_pinned %}<span class="badge">중요</span> {% endif %}{{ memo.title }}</h1>
+  <dl class="fields">
+    <dt>번호</dt><dd>{{ memo.id }}</dd>
+    <dt>중요 표시</dt><dd>{{ "예" if memo.is_pinned else "아니요" }}</dd>
+    <dt>작성일시</dt><dd>{{ memo.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+    <dt>수정일시</dt><dd>{{ memo.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+  </dl>
+  <div class="content">{{ memo.content or "(내용 없음)" }}</div>
+</article>
+
+<div class="actions">
+  <a class="btn btn-primary" href="/memos/{{ memo.id }}/edit">수정</a>
+  <form method="post" action="/memos/{{ memo.id }}/delete" class="inline"
+        onsubmit="return confirm('이 메모를 삭제할까요? 되돌릴 수 없습니다.');">
+    <button class="btn btn-danger" type="submit">삭제</button>
+  </form>
+  <a class="btn btn-ghost" href="/memos">목록으로</a>
+</div>
+{% endblock %}

@@ -1,1 +1,98 @@
-# codyssey-b6-2
+# 나의 메모 앱 — FastAPI + SQLAlchemy 게시판형 CRUD (B6-2)
+
+메모를 **등록 · 목록 · 상세 · 수정 · 삭제**하는 SSR 웹 서비스입니다.
+`라우터 → 서비스 → 저장소 → 템플릿` 레이어 분리, **PRG(303 Redirect)**, **SQLite + SQLAlchemy ORM** 을 적용했습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 도메인 | 메모(Memo) — 제목, 내용, 중요 표시, 작성일시, 수정일시 |
+| 스택 | Python 3.10+, FastAPI, Uvicorn, SQLAlchemy 2.x, Jinja2, python-multipart (이 5개만 사용) |
+| 보너스 | 제목/내용 검색(`?q=`), 제목 필수·100자 검증, 상세 화면의 수정/삭제(확인창) UX |
+
+## 1. 실행 방법
+
+```bash
+# 1) 가상환경 생성 및 활성화
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
+# 2) 패키지 설치
+pip install -r requirements.txt
+
+# 3) 서버 실행 → http://localhost:8000
+uvicorn app.main:app --reload --port 8000
+```
+
+정상 기동 로그:
+
+```text
+INFO:     Database ready: sqlite:////.../codyssey-b6-2/database.db
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+서버가 처음 뜰 때 프로젝트 루트에 `database.db` 가 생성됩니다.
+
+### 선택: 샘플 데이터 · DB 확인 · 테스트
+
+```bash
+python -m scripts.seed              # 샘플 메모 3건 등록
+python scripts/inspect_db.py        # database.db 를 sqlite3(순수 SQL)로 직접 조회
+./scripts/prg_check.sh              # curl 로 303 리다이렉트 / 404 흐름 확인 (서버 실행 중일 때)
+python -m unittest discover -s tests -t . -v   # 테스트 18개
+```
+
+DB Browser for SQLite 로 `database.db` 를 열어 `memos` 테이블을 봐도 됩니다.
+
+## 2. URL 구성
+
+| Method | URL | 동작 | 응답 |
+|---|---|---|---|
+| GET | `/` | 홈(앱 설명 + 링크) | 200 HTML |
+| GET | `/memos?q=검색어` | 목록 (+검색) | 200 HTML |
+| GET | `/memos/new` | 등록 폼 | 200 HTML |
+| POST | `/memos` | 등록 | **303** → `/memos/{id}` (검증 실패 시 422 + 폼) |
+| GET | `/memos/{id}` | 상세 | 200 HTML / 없으면 404 안내 화면 |
+| GET | `/memos/{id}/edit` | 수정 폼 | 200 HTML |
+| POST | `/memos/{id}/edit` | 수정 | **303** → `/memos/{id}` |
+| POST | `/memos/{id}/delete` | 삭제 | **303** → `/memos` |
+
+## 3. 프로젝트 구조
+
+```text
+app/
+├── main.py                 # 앱 생성, 라우터 등록, 404 예외 → 안내 화면
+├── database.py             # engine, SessionLocal, Base, get_db(Depends용)
+├── dependencies.py         # Session → Repository → Service 조립
+├── templating.py           # Jinja2Templates
+├── routers/                # 요청/응답, 화면 전환 (HTTP 담당)
+│   ├── home.py
+│   └── memos.py
+├── services/memo_service.py        # 비즈니스 로직 (존재 확인, DTO 변환)
+├── repositories/memo_repository.py # DB 접근 (select/add/commit/delete)
+├── models/memo.py          # SQLAlchemy ORM 모델 (memos 테이블)
+├── schemas/memo.py         # Pydantic: MemoForm(입력 검증), MemoRead(출력 DTO)
+├── templates/              # base, home, not_found, memos/{list,detail,form}.html
+└── static/style.css
+scripts/   # seed.py, inspect_db.py, prg_check.sh
+tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 (외부 라이브러리 없이)
+docs/      # 가이드 · 학습 노트 · 시연 대본 · 평가 답변 · 스크린샷
+```
+
+## 4. 스크린샷
+
+| 홈 | 목록 | 상세 |
+|---|---|---|
+| ![home](docs/screenshots/01-home.png) | ![list](docs/screenshots/02-list.png) | ![detail](docs/screenshots/03-detail.png) |
+
+| 검증 오류 | 검색 | 없는 데이터 |
+|---|---|---|
+| ![validation](docs/screenshots/04-validation.png) | ![search](docs/screenshots/06-search.png) | ![404](docs/screenshots/07-not-found.png) |
+
+## 5. 문서
+
+- [과제 원문](B6-2.md) · [평가 항목](B6-2%20평가항목.md)
+- [01 과제 수행 가이드](docs/01-guide.md)
+- [02 학습 노트](docs/02-study-notes.md)
+- [03 시연 대본](docs/03-demo-script.md)
+- [04 평가 항목 답변](docs/04-evaluation-answers.md)
