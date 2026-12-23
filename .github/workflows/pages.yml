@@ -9,6 +9,8 @@ on:
       - "demo/**"
       - "app/**"
       - "tests/**"
+      - "scripts/**"
+      - "README.md"
       - "requirements.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
