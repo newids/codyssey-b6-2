@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>과제 수행 가이드 모션 그래픽</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div id="fit"><div id="stage" role="img" aria-label="메모 앱을 0단계부터 7단계까지 만드는 과정과 결과를 보여 주는 애니메이션"></div></div>
+<div id="ctl">
+  <button id="play" type="button">재생</button>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+  <span id="clock"></span>
+</div>
+<script src="gsap.min.js"></script>
+<script src="kit.js"></script>
+<script src="scenes-build.js"></script>
+<script src="scenes-run.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

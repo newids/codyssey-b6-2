@@ -72,6 +72,21 @@ DB Browser for SQLite 로 `database.db` 를 열어 `memos` 테이블을 봐도 �
 python demo/motion/build_motion.py
 ```
 
+### 가이드 모션 그래픽
+
+[과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
+
+- 영상: `demo/guide/guide-motion.mp4` (1920×1080, 30fps, 소리 없음)
+- 온라인: <https://newids.github.io/codyssey-b6-2/guide/>
+- 웹: `demo/guide/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계)
+
+앱 화면, 응답 코드, 테이블 구조, 테스트 결과는 가이드의 명령을 임시 폴더에서 실행해 얻은 값입니다. 앱을 고쳐도 자동으로 바뀌지 않습니다.
+장면(`scenes-*.js`)을 고쳤다면 영상을 다시 만듭니다(Node.js, ffmpeg, playwright-core 필요).
+
+```bash
+PLAYWRIGHT=/경로/playwright-core node demo/guide/render.cjs
+```
+
 ## 2. URL 구성
 
 | Method | URL | 동작 | 응답 |
@@ -104,6 +119,7 @@ app/
 └── static/style.css
 scripts/   # seed.py, inspect_db.py, prg_check.sh
 demo/motion/  # 시연 재생기 (index.html, 기록기, 시나리오, 템플릿)
+demo/guide/   # 가이드 모션 그래픽 (mp4, 웹 버전, 렌더러)
 tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 + 재생기 테스트 (외부 라이브러리 없이)
 docs/      # 가이드 · 학습 노트 · 시연 대본 · 평가 답변 · 스크린샷
 ```

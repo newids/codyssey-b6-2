@@ -1,0 +1,37 @@
+:root{--ink:#0b1020;--mute:#525c7a;--bg:#eef2ff;--cell:#fff;--line:#b9c5f0;--blue:#1240e0;--blueT:#d5deff;
+--amber:#8a4b00;--amberT:#ffe0ad;--red:#c81e2b;--redT:#ffdfe1;
+--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Menlo,Consolas,"IBM Plex Sans KR","Apple SD Gothic Neo",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:#fff;height:100vh;display:grid;grid-template-rows:1fr auto;font:16px var(--sans);overflow:hidden}
+#fit{position:relative;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);overflow:hidden;word-break:keep-all}
+#ctl{display:flex;gap:16px;align-items:center;padding:10px 20px}
+#ctl button{font:600 16px var(--sans);min-width:96px;min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+#ctl input{flex:1;min-width:0;accent-color:#8ea6ff}
+#ctl :focus-visible{outline:3px solid #8ea6ff;outline-offset:2px}
+#clock{font:15px var(--mono);white-space:nowrap}
+body.render{display:block}body.render #ctl{display:none}body.render #fit{width:1920px;height:1080px}
+/* 무대 요소는 모두 절대 좌표로 놓는다 */
+#stage div,#stage svg,#stage img{position:absolute}
+.scene{inset:0;visibility:hidden}
+.h{left:100px;top:64px;font-size:66px;line-height:1.2;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.cap{left:100px;top:158px;font-size:34px;line-height:1.4;color:var(--mute);white-space:nowrap}
+.mono{font-family:var(--mono);white-space:pre}
+.box{background:var(--cell);border:2px solid var(--line);border-radius:18px}
+.dark{background:var(--ink);color:#fff;border-radius:18px}
+.fill{background:var(--blue);color:#fff;border-radius:18px}
+.mid{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.row{display:flex;align-items:center;white-space:nowrap}
+#stage .row>*,#stage .mid>*{position:static}
+.shot{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#f6f7f9}
+.shot img{width:100%;display:block}
+.pill{border-radius:99px;font-weight:600}
+.am{background:var(--amberT);color:var(--amber)}.bl{background:var(--blueT);color:var(--blue)}.rd{background:var(--redT);color:var(--red)}
+.key{background:var(--cell);border:2px solid var(--line);border-radius:16px;font:600 44px var(--mono)}
+/* 단계의 결과가 오른쪽 탑의 블록이 된다 */
+.slot{left:1640px;width:190px;height:88px;border:2px solid var(--line);border-radius:14px}
+.blk{background:var(--blue);color:#fff;border-radius:18px;overflow:hidden;visibility:hidden;z-index:5}
+.blk .big{inset:0;font-size:84px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.blk .small{inset:0;font-size:25px;font-weight:600;opacity:0}
+#cover{inset:0;background:var(--blue);z-index:8}
+.mask{overflow:hidden}
