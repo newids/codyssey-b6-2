@@ -56,7 +56,7 @@ pip freeze | grep -iE "fastapi|uvicorn|sqlalchemy|jinja2|multipart" > requiremen
 ## 7단계. 검증
 
 ```bash
-python -m unittest discover -s tests -t . -v   # 18 tests OK
+python -m unittest discover -s tests -t . -v   # 28 tests OK
 ./scripts/prg_check.sh                          # 303 / 404 확인
 ```
 

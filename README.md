@@ -39,10 +39,38 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 python -m scripts.seed              # 샘플 메모 3건 등록
 python scripts/inspect_db.py        # database.db 를 sqlite3(순수 SQL)로 직접 조회
 ./scripts/prg_check.sh              # curl 로 303 리다이렉트 / 404 흐름 확인 (서버 실행 중일 때)
-python -m unittest discover -s tests -t . -v   # 테스트 18개
+python -m unittest discover -s tests -t . -v   # 테스트 28개
 ```
 
 DB Browser for SQLite 로 `database.db` 를 열어 `memos` 테이블을 봐도 됩니다.
+
+### 시연 재생기
+
+온라인: <https://newids.github.io/codyssey-b6-2/> (`main` 에 푸시하면 테스트 통과 후 GitHub Actions 가 자동 배포)
+
+`demo/motion/index.html` 을 브라우저로 열면 평가 시연 과정을 한 단계씩 재생합니다. 서버를 켜지 않아도 됩니다.
+왼쪽에는 브라우저 화면이나 터미널, 오른쪽에는 그 순간의 요청 기록, `memos` 테이블, 실행 중인 코드, SQL 이 나옵니다.
+
+| 탭 | 내용 | 1배속 재생 시간 |
+|---|---|---|
+| 평가 시연 | 평가 항목 1: 실행, 조회, 등록, 새로고침(PRG), 수정, 삭제, 없는 데이터, DB 확인 | 약 9분 |
+| 동작 원리 | 평가 항목 3·4 일부: 레이어 흐름, 폼 처리, GET/POST 비교, ORM 과 SQL, 404 예외 흐름 | 약 11분 |
+| 보너스 | 입력 검증, 검색 | 약 3분 |
+
+| 조작 | 동작 |
+|---|---|
+| Space | 재생 / 일시 정지 |
+| ← → | 이전 / 다음 단계 |
+| Enter | 다음 동작 (`동작마다 멈춤` 을 켜면 동작 하나가 끝날 때마다 멈춤) |
+| 아래쪽 장 이름 | 해당 평가 항목으로 바로 이동 |
+
+화면, 응답 코드, SQL, 테이블 내용은 실제 앱을 임시 DB 에서 실행해 기록한 값입니다(`database.db` 는 건드리지 않음).
+단, venv·pip 명령은 README 의 명령을 보여 주기만 하고 실행하지 않으며, uvicorn 의 기동 로그 두 줄은 정해진 문구입니다.
+앱 코드, 시나리오, `template.html` 을 고쳤다면 다시 만듭니다.
+
+```bash
+python demo/motion/build_motion.py
+```
 
 ## 2. URL 구성
 
@@ -75,7 +103,8 @@ app/
 ├── templates/              # base, home, not_found, memos/{list,detail,form}.html
 └── static/style.css
 scripts/   # seed.py, inspect_db.py, prg_check.sh
-tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 (외부 라이브러리 없이)
+demo/motion/  # 시연 재생기 (index.html, 기록기, 시나리오, 템플릿)
+tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 + 재생기 테스트 (외부 라이브러리 없이)
 docs/      # 가이드 · 학습 노트 · 시연 대본 · 평가 답변 · 스크린샷
 ```
 

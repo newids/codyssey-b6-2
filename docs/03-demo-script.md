@@ -1,5 +1,7 @@
 # 03. 시연 대본 (약 7분)
 
+> 서버 없이 같은 과정을 보여 주려면 `demo/motion/index.html` 을 브라우저로 엽니다. 아래 1~13번을 한 단계씩 재생합니다. 단, 4번(검증)과 9번(검색)은 `보너스` 탭에 있습니다.
+
 ## 사전 준비 (시연 전)
 
 ```bash
@@ -30,7 +32,7 @@ python -m scripts.seed                 # 터미널 B: 샘플 3건
 | 12 | 터미널 B `python scripts/inspect_db.py` | ORM 없이 sqlite3 로 직접 조회 → 화면과 같은 데이터 = **DB 에 저장됨** (또는 DB Browser for SQLite) |
 | 13 | 서버 Ctrl+C → 재실행 → 목록 | 데이터 유지 → 메모리 저장이 아님 |
 | 14 | (선택) `./scripts/prg_check.sh` | curl 로 303 + Location, GET 재요청 시 개수 불변, 404 |
-| 15 | (선택) `python -m unittest discover -s tests -t . -v` | 18 tests OK |
+| 15 | (선택) `python -m unittest discover -s tests -t . -v` | 28 tests OK |
 
 ## 코드 설명 (질문 대비, 1~2분)
 
