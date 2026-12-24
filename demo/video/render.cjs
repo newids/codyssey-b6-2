@@ -1,4 +1,4 @@
-/* index.html 을 프레임 단위로 찍어 guide-motion.mp4 를 만든다.
+/* index.html 을 프레임 단위로 찍어 walkthrough.mp4 를 만든다.
      PLAYWRIGHT=<playwright-core 경로> [CHROME=<실행 파일>] node demo/video/render.cjs
      node demo/video/render.cjs --still 3,12.5 <폴더>   # 확인용 정지 화면
      node demo/video/render.cjs --cues                  # 효과음 시각을 sound/cues.json 에 기록 */
@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || "playwright-core");
 
 const FPS = 30, WORKERS = 5;
 const URL = `file://${path.join(__dirname, "index.html")}?render`;
-const OUTPUT = path.join(__dirname, "guide-motion.mp4");
+const OUTPUT = path.join(__dirname, "walkthrough.mp4");
 const CUES = path.join(__dirname, "sound", "cues.json");
 const SOUNDTRACK = path.join(__dirname, "sound", "soundtrack.m4a");
 
@@ -64,7 +64,7 @@ async function main() {
   if (fs.readFileSync(CUES, "utf8") !== plan) throw new Error("장면과 소리가 어긋납니다. render.cjs --cues 와 sound/build_sound.py 를 다시 실행하세요");
   const frames = Math.ceil((await probe.evaluate(() => window.duration)) * FPS);
   await probe.close();
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "guide-motion-"));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "walkthrough-"));
   const bounds = [...Array(WORKERS + 1).keys()].map((index) => Math.round((frames * index) / WORKERS));
   const parts = bounds.slice(1).map((_, index) => path.join(temp, `${index}.mp4`));
   await Promise.all(parts.map((file, index) => encodePart(browser, bounds[index], bounds[index + 1], file)));

@@ -20,7 +20,7 @@ htmlcov/
 .claude/settings.local.json
 
 # 배포할 때 GitHub Actions 가 녹화하는 영상
-demo/video/guide-motion.mp4
+demo/video/walkthrough.mp4
 
 # 나레이션 음성 캐시
 demo/video/sound/.voice/

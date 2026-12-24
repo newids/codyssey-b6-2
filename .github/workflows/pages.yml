@@ -46,7 +46,7 @@ jobs:
         id: video
         uses: actions/cache@v6
         with:
-          path: demo/video/guide-motion.mp4
+          path: demo/video/walkthrough.mp4
           key: video-${{ hashFiles('demo/video/**') }}
       - name: Record video
         if: steps.video.outputs.cache-hit != 'true'

@@ -76,9 +76,9 @@ python demo/player/build_motion.py
 
 [과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분 15초짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
 
-- 영상: <https://newids.github.io/codyssey-b6-2/video/guide-motion.mp4> (1920×1080, 30fps, 한국어 나레이션·배경 음악·효과음)
-- 온라인: <https://newids.github.io/codyssey-b6-2/video/>
-- 웹: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계, M 소리 켜기/끄기)
+- 영상: <https://newids.github.io/codyssey-b6-2/video/walkthrough.mp4> (1920×1080, 30fps, 한국어 나레이션·배경 음악·효과음)
+- 영상 플레이어: <https://newids.github.io/codyssey-b6-2/video/index.html>
+- 내 컴퓨터에서 플레이어 열기: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계, M 소리 켜기/끄기)
   브라우저가 자동 재생 소리를 막으면 `소리 켜기` 를 누릅니다.
 
 앱 화면, 응답 코드, 테이블 구조, 테스트 결과는 가이드의 명령을 임시 폴더에서 실행해 얻은 값입니다. 앱을 고쳐도 자동으로 바뀌지 않습니다.
