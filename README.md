@@ -76,7 +76,7 @@ python demo/player/build_motion.py
 
 [과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분 15초짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
 
-- 영상: `demo/video/guide-motion.mp4` (1920×1080, 30fps, 소리 없음)
+- 영상: <https://newids.github.io/codyssey-b6-2/video/guide-motion.mp4> (1920×1080, 30fps, 소리 없음)
 - 온라인: <https://newids.github.io/codyssey-b6-2/video/>
 - 웹: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계)
 
@@ -84,7 +84,8 @@ python demo/player/build_motion.py
 5단계의 비행 장면은 목록 화면을 같은 내용과 배치로 다시 그린 것입니다.
 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 설명 8종을 참고해 GSAP으로 새로 작성했습니다.
 
-장면(`scenes-*.js`)을 고쳤다면 영상을 다시 만듭니다(Node.js, ffmpeg, playwright-core 필요).
+mp4 는 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions 가 녹화해 배포하고, `demo/video/` 가 그대로면 이전 녹화본을 다시 씁니다.
+로컬에서 만들려면 다음을 실행합니다(Node.js, ffmpeg, playwright-core 필요).
 
 ```bash
 PLAYWRIGHT=/경로/playwright-core node demo/video/render.cjs
@@ -122,7 +123,7 @@ app/
 └── static/style.css
 scripts/   # seed.py, inspect_db.py, prg_check.sh
 demo/player/ # 시연 재생기 (index.html, 기록기, 시나리오, 템플릿)
-demo/video/  # 가이드 모션 그래픽 (mp4, 웹 버전, 렌더러)
+demo/video/  # 가이드 모션 그래픽 (웹 버전, 렌더러)
 tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 + 재생기 테스트 (외부 라이브러리 없이)
 docs/      # 가이드 · 학습 노트 · 시연 대본 · 평가 답변 · 스크린샷
 ```
