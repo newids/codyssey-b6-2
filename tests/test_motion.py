@@ -87,8 +87,10 @@ class MotionTest(unittest.TestCase):
         self.assertNotEqual(database.engine.url.database, str(ROOT / "database.db"))
 
     def test_generated_html_is_up_to_date(self):
-        same = build_motion.OUTPUT.read_text(encoding="utf-8") == build_motion.render()
-        self.assertTrue(same, "python demo/player/build_motion.py 를 다시 실행하세요")
+        saved = build_motion.OUTPUT.read_text(encoding="utf-8")
+        self.assertTrue(saved == build_motion.render(), "python demo/player/build_motion.py 를 다시 실행하세요")
+        for link in ("https://newids.github.io/codyssey-b6-2/video/index.html", "https://github.com/newids/codyssey-b6-2"):
+            self.assertIn(f'href="{link}"', saved)
 
 
 if __name__ == "__main__":
