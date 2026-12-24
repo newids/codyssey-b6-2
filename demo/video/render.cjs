@@ -1,6 +1,7 @@
 /* index.html 을 프레임 단위로 찍어 guide-motion.mp4 를 만든다.
      PLAYWRIGHT=<playwright-core 경로> [CHROME=<실행 파일>] node demo/video/render.cjs
-     node demo/video/render.cjs --still 3,12.5 <폴더>   # 확인용 정지 화면 */
+     node demo/video/render.cjs --still 3,12.5 <폴더>   # 확인용 정지 화면
+     node demo/video/render.cjs --cues                  # 효과음 시각을 sound/cues.json 에 기록 */
 const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -10,6 +11,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || "playwright-core");
 const FPS = 30, WORKERS = 5;
 const URL = `file://${path.join(__dirname, "index.html")}?render`;
 const OUTPUT = path.join(__dirname, "guide-motion.mp4");
+const CUES = path.join(__dirname, "sound", "cues.json");
+const SOUNDTRACK = path.join(__dirname, "sound", "soundtrack.m4a");
 
 async function open(browser) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -50,6 +53,15 @@ async function main() {
     await browser.close();
     return;
   }
+  const plan = `${JSON.stringify(await probe.evaluate(() => window.soundPlan()), null, 1)}\n`;
+  if (process.argv[2] === "--cues") {
+    fs.writeFileSync(CUES, plan);
+    console.log(CUES);
+    await browser.close();
+    return;
+  }
+  // 장면 시각이 바뀌었는데 소리를 다시 만들지 않았다면 어긋난 영상을 만들지 않고 멈춘다
+  if (fs.readFileSync(CUES, "utf8") !== plan) throw new Error("장면과 소리가 어긋납니다. render.cjs --cues 와 sound/build_sound.py 를 다시 실행하세요");
   const frames = Math.ceil((await probe.evaluate(() => window.duration)) * FPS);
   await probe.close();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "guide-motion-"));
@@ -59,7 +71,7 @@ async function main() {
   await browser.close();
   const list = path.join(temp, "list.txt");
   fs.writeFileSync(list, parts.map((file) => `file '${file}'`).join("\n"));
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", OUTPUT]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-i", SOUNDTRACK, "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", String(frames / FPS), "-movflags", "+faststart", OUTPUT]);
   fs.rmSync(temp, { recursive: true });
   console.log(`${OUTPUT}: ${frames} frames, ${(fs.statSync(OUTPUT).size / 1e6).toFixed(1)} MB`);
 }

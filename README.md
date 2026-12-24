@@ -76,12 +76,14 @@ python demo/player/build_motion.py
 
 [과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분 15초짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
 
-- 영상: <https://newids.github.io/codyssey-b6-2/video/guide-motion.mp4> (1920×1080, 30fps, 소리 없음)
+- 영상: <https://newids.github.io/codyssey-b6-2/video/guide-motion.mp4> (1920×1080, 30fps, 한국어 나레이션·배경 음악·효과음)
 - 온라인: <https://newids.github.io/codyssey-b6-2/video/>
-- 웹: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계)
+- 웹: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계, M 소리 켜기/끄기)
+  브라우저가 자동 재생 소리를 막으면 `소리 켜기` 를 누릅니다.
 
 앱 화면, 응답 코드, 테이블 구조, 테스트 결과는 가이드의 명령을 임시 폴더에서 실행해 얻은 값입니다. 앱을 고쳐도 자동으로 바뀌지 않습니다.
 5단계의 비행 장면은 목록 화면을 같은 내용과 배치로 다시 그린 것입니다.
+배경 음악과 효과음은 `demo/video/sound/` 의 코드로 합성했고, 나레이션은 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL) 모델이 만든 AI 음성입니다.
 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 설명 8종을 참고해 GSAP으로 새로 작성했습니다.
 
 mp4 는 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions 가 녹화해 배포하고, `demo/video/` 가 그대로면 이전 녹화본을 다시 씁니다.
@@ -89,6 +91,14 @@ mp4 는 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions
 
 ```bash
 PLAYWRIGHT=/경로/playwright-core node demo/video/render.cjs
+```
+
+장면의 시각이나 나레이션(`demo/video/sound/narration.json`)을 바꿨다면 소리도 다시 만들어 함께 커밋합니다(uv, ffmpeg 필요, 처음 한 번 음성 모델 약 400MB 를 내려받음).
+장면과 소리의 시각이 다르면 녹화가 오류로 멈춥니다.
+
+```bash
+PLAYWRIGHT=/경로/playwright-core node demo/video/render.cjs --cues
+uv run --no-project --python 3.12 --with-requirements demo/video/sound/requirements.txt python demo/video/sound/build_sound.py
 ```
 
 ## 2. URL 구성

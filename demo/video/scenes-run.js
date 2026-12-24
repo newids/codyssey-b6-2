@@ -27,6 +27,7 @@ function pageTour(root, at) {
   const page = add(view, "page deep", { x: 0, y: 0, w: 1600, h: 1024 }, '<div class="p-head"></div>');
   const parts = PAGE_PARTS.map(([x, y, w, h, look, html, land]) => {
     const [shade, body] = ["p-shade", ""].map((extra) => add(page, `${look} ${extra}`, { x, y, w, h }, html));
+    cue("pop", at + land - 0.05, { step: PAGE_PARTS.findIndex((part) => part[6] === land) % 6 });
     return { shade, body, land };
   });
   const haze = add(view, "haze", { x: 0, y: 0, w: 1460, h: 330 });
@@ -53,6 +54,7 @@ function pageTour(root, at) {
 function templateScene(t) {
   const root = scene(t, "5단계. 템플릿", [[0, "base.html이 깔아 둔 틀 위에 목록 화면의 내용이 내려앉는다"], [7, "입력칸의 name이 함수의 파라미터 이름과 같아야 값이 도착한다"], [12, "삭제는 링크(GET)가 아니라 POST 버튼으로 보낸다"]]);
   const tour = pageTour(root, t + 0.2);
+  cue("whoosh", t + 0.3);
   leave(tour, t + 6.6);
   t += 3;
 
@@ -74,6 +76,8 @@ function templateScene(t) {
     const field = add(form, "box", { x: 34, y: y - 32, w: 548, h: 72 }, `<div style="left:24px;top:15px;font-size:27px;white-space:nowrap">${isSent ? value : "체크 안 함 (전송되지 않음)"}</div>`);
     field.style.borderRadius = "10px";
     const target = text(code, 64, y - 20, 27, param, "mono");
+    if (isSent) cue("link", at + 0.25, { step: index });
+    cue("pop", at + 0.75, { step: index * 2 });
     if (isSent) draw(lines[index], at, 0.35);
     const token = add(root, "pill am mid", { x: 160, y: 250 + y - 30, w: 300, h: 60 }, `<span style="font-size:27px">${value}</span>`);
     if (isSent) {
@@ -93,6 +97,7 @@ function templateScene(t) {
     text(card, 44, 122, 30, tag, "mono");
     text(card, 44, 194, 32, why);
     const stamp = add(card, `pill ${tone} mid`, { x: 1130, y: 95, w: 280, h: 96 }, `<b style="font-size:38px">${verdict}</b>`);
+    cue(tone === "rd" ? "error" : "success", t + 9.9 + index * 0.9);
     tl.fromTo(stamp, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.in" }, t + 9.6 + index * 0.9);
   });
   return settle(root, 5, "입력값이 함수까지 도착", "템플릿", t + 12.3);
@@ -124,10 +129,12 @@ function requestScene(t) {
     const at = t + 1.2 + index * 0.95;
     enter(node, at, { y: 12 }, { duration: 0.3 });
     draw(arrows[index], at + 0.1, 0.45);
+    cue("link", at + 0.1, { step: index });
     return node;
   });
   tl.set([urls[1], screens[1], counts[1]], { opacity: 0 }, t);
   tl.to(counts[0], { opacity: 0, y: -80, duration: 0.3 }, t + 1.75);
+  cue("hit", t + 1.9, { step: 2 });
   tl.fromTo(counts[1], { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, immediateRender: false }, t + 1.85);
   tl.set([urls[0], screens[0]], { opacity: 0 }, t + 4.6);
   tl.set([urls[1], screens[1]], { opacity: 1 }, t + 4.6);
@@ -136,6 +143,8 @@ function requestScene(t) {
   enter(key, t + 5.9);
   [0, 1, 2].forEach((index) => {
     const at = t + 6.7 + index * 0.75;
+    cue("key", at);
+    cue("pop", at + 0.6, { step: 2 });
     tl.to(key, { y: 10, backgroundColor: "#d5deff", duration: 0.1 }, at);
     tl.to(key, { y: 0, backgroundColor: "#ffffff", duration: 0.2 }, at + 0.14);
     [[2, 730, 1130, 0.1], [3, 1130, 730, 0.4]].forEach(([lane, from, to, wait]) => {
@@ -155,6 +164,7 @@ function requestScene(t) {
     items.forEach(([head, detail, tone], index) => {
       const card = add(group, tone === "rd" ? "box rd" : "box", { x: flip ? 1000 : 100, y: 270 + index * 190, w: 560, h: 170 },
         `<div class="mono" style="left:30px;top:28px;font-size:29px;font-weight:600">${head}</div><div style="left:30px;top:92px;font-size:29px;white-space:nowrap">${detail}</div>`);
+      cue(tone === "rd" ? "error" : "pop", start + 0.2 + index * 0.8, { step: index });
       enter(card, start + 0.1 + index * 0.8, { y: -50 }, { duration: 0.45 });
     });
     enter(picture, start + (flip ? 0 : 2.4), { x: flip ? -80 : 80 });

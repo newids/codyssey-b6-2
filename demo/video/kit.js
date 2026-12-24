@@ -1,6 +1,9 @@
 /* 무대에 요소를 놓고 움직이는 공용 함수. 모든 움직임은 타임라인 tl 하나에 절대 시각으로 들어간다. */
 const stage = document.getElementById("stage");
 const tl = gsap.timeline({ paused: true, defaults: { duration: 0.6, ease: "power3.out" } });
+/* 효과음이 날 자리. 길이가 있는 소리는 duration, 음이 차례로 올라가는 소리는 step 을 쓴다. sound/build_sound.py 가 읽는다. */
+const cues = [];
+const cue = (name, at, { duration = 0, step = 0 } = {}) => cues.push({ name, at, duration, step });
 const SCREEN_RATIO = 0.64;
 const TOWER = { x: 1640, w: 190, h: 88, gap: 8, bottom: 980 };
 const WORK = { x: 100, y: 212, w: 1460, h: 768 };
@@ -47,8 +50,10 @@ const draw = (path, at, duration = 0.5) => {
 const enter = (node, at, from = { y: 40 }, extra = {}) =>
   tl.fromTo(node, { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, scale: 1, ...extra }, at);
 const leave = (node, at) => tl.to(node, { opacity: 0, duration: 0.3, ease: "power2.in" }, at);
-const type = (node, at, duration) =>
+const type = (node, at, duration) => {
+  cue("type", at, { duration });
   tl.fromTo(node, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration, ease: `steps(${Math.max(8, Math.round(duration * 28))})` }, at);
+};
 const pulse = (node, at, to, back) => {
   tl.to(node, { ...to, duration: 0.18 }, at);
   tl.to(node, { ...back, duration: 0.4 }, at + 0.45);
@@ -75,6 +80,8 @@ const blocks = [];
 function settle(root, index, result, label, at) {
   const node = add(stage, "blk", WORK, `<div class="big mid">${result}</div><div class="small mid">${index} ${label}</div>`);
   const box = { left: WORK.x, top: WORK.y, width: WORK.w, height: WORK.h };
+  cue("rise", at);
+  cue("dock", at + 2, { step: index });
   tl.set(node, { visibility: "visible" }, at);
   tl.fromTo(node, { clipPath: "inset(100% 0 0 0 round 18px)" }, { clipPath: "inset(0% 0 0 0 round 18px)", duration: 0.45, ease: "power4.inOut" }, at);
   tl.fromTo(node.firstChild, { y: 70 }, { y: 0, duration: 0.6 }, at + 0.15);

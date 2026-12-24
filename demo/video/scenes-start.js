@@ -17,6 +17,10 @@ function openingScene() {
   const paused = (draft.length - 1) * SLOW, erase = paused + HESITATE;
   const retype = erase + (plain.length + 1) * FAST, done = retype + (final.length - 1) * FAST;
   const [words, caret] = second.children;
+  cue("rise", 0.2);
+  cue("type", 1, { duration: paused });
+  cue("type", 1 + erase, { duration: retype - erase });
+  cue("type", 1 + retype, { duration: done - retype });
   drive(1, done + 0.7, (time) => {
     if (time < erase) words.textContent = stepAt(draft, time, SLOW);
     else if (time < retype) words.textContent = plain.slice(0, Math.max(0, plain.length - Math.floor((time - erase) / FAST + 1e-6)));
@@ -26,6 +30,7 @@ function openingScene() {
     caret.style.opacity = isHidden ? 0 : 1;
   });
   const end = 1 + done;
+  cue("whoosh", end + 1.85);
   enter(sub, end + 0.15, { y: 24 });
   tl.to([first, second, sub], { opacity: 0, duration: 0.25 }, end + 1.75);
   // 파란 화면이 그대로 줄어들어 첫 메모의 입력창이 된다
@@ -59,6 +64,9 @@ function memoInput(root, t) {
     save.style.transform = `scale(${1 - 0.1 * pressed})`;
   });
   const saved = t + 0.8 + START + typing + 0.5;
+  cue("type", t + 0.8 + START, { duration: typing });
+  cue("key", saved - 0.25);
+  cue("whoosh", saved);
   tl.to([typed, save], { opacity: 0, duration: 0.15 }, saved);
   tl.to(glass, { left: 100, top: 270, width: 560, height: 420, borderRadius: 18, duration: 0.7, ease: "power4.inOut" }, saved);
   tl.to(glass, { backgroundColor: "#1240e0", borderColor: "#1240e0", duration: 0.25 }, saved);
@@ -82,12 +90,14 @@ function domainScene(t) {
     const row = add(root, "box row", { x: 720, y: 270 + index * 108, w: 840, h: 92 },
       `<b class="mono" style="font-size:34px;width:270px;padding-left:30px">${name}</b><span style="font-size:28px;width:180px;color:var(--mute)">${label}</span><span style="font-size:28px">${value}</span>`);
     enter(row, u + 1.2 + index * 0.28, { x: -480, y: 160 - index * 80, scale: 0.6 }, { duration: 0.7 });
+    cue("pop", u + 1.4 + index * 0.28, { step: index });
     return row;
   });
   leave([glass, card, ...rows], u + 4.9);
   [["home", "홈"], ["list", "목록"], ["detail", "상세"], ["new", "등록 폼"], ["edit", "수정 폼"], ["missing", "404 안내"]].forEach(([name, label], index) => {
     const x = 100 + (index % 3) * 500, y = 236 + Math.floor(index / 3) * 372;
     const at = u + 5.3 + index * 0.22;
+    cue("pop", at + 0.1, { step: index });
     enter(shot(root, name, x, y, 460), at, { y: 60, scale: 0.92 });
     enter(text(root, x + 4, y + 304, 30, `<b>${label}</b>`), at + 0.1, { y: 20 });
   });
@@ -109,6 +119,7 @@ function setupScene(t) {
     type(text(front, 40, 132 + index * 76, 26, `<span style="color:#8ea6ff">$</span> ${line}`, "mono"), t + [0.5, 1, 1.5][index], [0.4, 0.4, 0.9][index]);
   });
   const FLIP = 35 * FRAME, SMALL = 0.44;
+  cue("whoosh", t + 2.7);
   tl.fromTo(flip, { opacity: 0 }, { opacity: 1, duration: 0.3 }, t + 0.2);
   drive(t + 2.7, 6.2, (time) => {
     const p = outCubic(seg(time, 0, FLIP)), breath = time > 2 ? 0.012 * Math.sin((time - 2) * 3) : 0;
@@ -130,6 +141,8 @@ function setupScene(t) {
     return card;
   });
   root.append(space);
+  cue("pop", icons + 0.1);
+  cue("link", pipes, { step: 2 });
   tubes.forEach((tube) => draw(tube, pipes, 9 * FRAME));
   tl.set(flows, { opacity: 1 }, pipes + 9 * FRAME);
   flows.forEach((flow, index) => {

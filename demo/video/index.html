@@ -13,7 +13,9 @@
   <button id="play" type="button">재생</button>
   <input id="seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
   <span id="clock"></span>
+  <button id="sound" type="button">소리 끄기</button>
 </div>
+<audio id="track" src="sound/soundtrack.m4a" preload="auto"></audio>
 <script src="gsap.min.js"></script>
 <script src="kit.js"></script>
 <script src="moves.js"></script>
@@ -21,6 +23,7 @@
 <script src="scenes-build.js"></script>
 <script src="scenes-run.js"></script>
 <script src="scenes-result.js"></script>
+<script src="sound.js"></script>
 <script src="player.js"></script>
 </body>
 </html>

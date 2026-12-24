@@ -10,6 +10,7 @@ body{background:var(--ink);color:#fff;height:100vh;display:grid;grid-template-ro
 #ctl input{flex:1;min-width:0;accent-color:#8ea6ff}
 #ctl :focus-visible{outline:3px solid #8ea6ff;outline-offset:2px}
 #clock{font:15px var(--mono);white-space:nowrap}
+@media (max-width:560px){#ctl{flex-wrap:wrap;gap:10px 16px}#ctl input{flex-basis:100%;order:-1}#sound{margin-left:auto}}
 body.render{display:block}body.render #ctl{display:none}body.render #fit{width:1920px;height:1080px}
 /* 무대 요소는 모두 절대 좌표로 놓는다 */
 #stage div,#stage svg,#stage img{position:absolute}

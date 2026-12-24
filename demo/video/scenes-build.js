@@ -44,6 +44,7 @@ function databaseScene(t) {
   const root = scene(t, "2단계. DB 연결", [[0, "app/database.py에 네 가지를 차례로 만든다"], [FLOW, "요청이 올 때마다 세션을 열고, 끝나면 반드시 닫는다"]]);
   const parts = [["engine", 'create_engine(\n  "sqlite:///\n  .../database.db")', "DB 파일과 연결"], ["SessionLocal", "sessionmaker(\n  bind=engine)", "세션을 만드는 공장"],
     ["Base", "class Base(\n  DeclarativeBase)", "모델이 등록될 자리"], ["get_db()", "yield db\nfinally:\n  db.close()", "세션을 빌려주고 회수"]];
+  parts.forEach((_, index) => cue("pop", t + FIRST + index * EACH + 0.1, { step: index }));
   partsDesk(root, parts, (index) => FIRST + index * EACH, FLOW + 3.9)(t, FLOW + 4.2);
   const [line] = wire(root, [{ d: "M400 790 H1240", width: 6 }]);
   const app = add(root, "dark mid", { x: 100, y: 690, w: 300, h: 200 }, '<b style="font-size:36px">FastAPI</b>');
@@ -54,6 +55,8 @@ function databaseScene(t) {
   draw(line, t + FIRST + 0.4, 0.6);
   [0, 1, 2].forEach((index) => {
     const at = t + FLOW + 0.1 + index * 1.3;
+    cue("link", at + 0.15, { step: 2 });
+    cue("link", at + 0.6, { step: 0 });
     const session = add(root, "pill bl mid", { x: 600, y: 735, w: 440, h: 110 }, `<span style="font-size:32px">세션 ${index + 1}</span>`);
     session.style.border = "4px solid var(--blue)";
     tl.fromTo(session, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.2 }, at);
@@ -78,10 +81,13 @@ function modelScene(t) {
   tl.fromTo(table, { opacity: 0, clipPath: "inset(0 0 85% 0)" }, { opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.8 }, t + 3.7);
   const call = add(root, "fill mid", { x: 100, y: 820, w: 660, h: 84 }, '<b class="mono" style="font-size:27px">Base.metadata.create_all(engine)</b>');
   enter(call, t + 3);
+  cue("key", t + 3.1);
+  cue("rise", t + 3.7);
   [["id", "int", "INTEGER, PK"], ["title", "str", "VARCHAR(100)"], ["content", "str", "TEXT"], ["is_pinned", "bool", "BOOLEAN"],
     ["created_at", "datetime", "DATETIME"], ["updated_at", "datetime", "DATETIME"]].forEach(([name, kind, column], index) => {
     const y = 350 + index * 70;
     type(text(root, 170, y, 28, `<span style="color:#fff">${name}: <span style="color:#a9bbff">Mapped[${kind}]</span></span>`, "mono"), t + 0.9 + index * 0.27, 0.35);
+    cue("pop", t + 4.5 + index * 0.12, { step: index });
     const token = text(root, 930, y, 28, `<b>${name}</b>`, "mono");
     tl.fromTo(token, { x: -760, opacity: 0, color: "#ffffff" }, { x: 0, opacity: 1, color: "#0b1020", duration: 0.8, ease: "power3.inOut" }, t + 3.9 + index * 0.12);
     enter(text(root, 1250, y, 28, column, "mono"), t + 4.8 + index * 0.12, { x: -20 }, { duration: 0.3 });
@@ -105,6 +111,7 @@ function layerScene(t) {
     const y = 774 - index * 124;
     const slab = add(pit, "box row", { x: 60, y: y - 216, w: 960, h: 112 },
       `<span style="font-size:38px;width:86px;padding-left:30px;color:var(--blue)">${number}</span><b class="mono" style="font-size:30px;width:440px"><mark>${file}</mark></b><span style="font-size:29px">${job}</span>`);
+    cue("hit", t + hitAt(index), { step: index });
     unknown.forEach((word, position) => {
       const token = add(root, "pill rd mid", { x: 1110 + position * 170, y: y + 24, w: 150, h: 64 }, `<span style="font-size:29px">${word}</span>`);
       enter(token, t + hitAt(index) + 0.2, { x: -50 }, { duration: 0.35 });
@@ -148,6 +155,10 @@ function layerScene(t) {
     if (stop < 3) pulse(stops[stop], when + 0.1, lit, plain);
   });
   tl.set([down, up], { opacity: 0 }, t);
+  [0, 1, 2, 3].forEach((step) => {
+    cue("link", t + 6.85 + step * 0.42, { step: 3 - step });
+    cue("link", t + 8.7 + step * 0.42, { step });
+  });
   travel(down, [0, 1, 2, 3], t + 6.8);
   tl.to(down, { opacity: 0, duration: 0.15 }, t + 8.6);
   travel(up, [3, 2, 1, 0], t + 8.65);

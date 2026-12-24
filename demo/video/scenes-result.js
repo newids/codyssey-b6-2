@@ -31,10 +31,13 @@ function wordRoll(root, t) {
       blur.setAttribute("stdDeviation", `0 ${(Math.min(1, far) * 4 + speed).toFixed(2)}`);
     });
   });
+  turns.forEach((at, index) => cue("link", t + at, { step: index }));
+  cue("success", t + 5);
   const cells = groups.flatMap((count, group) => [...Array(count).keys()].map((index) => {
     const x = 100 + (groups.slice(0, group).reduce((sum, n) => sum + n, 0) + index) * 51 + group * 20;
     const cell = add(root, "", { x, y: 494, w: 43, h: 43 }, '<svg width="43" height="43" viewBox="0 0 76 76" style="left:0;top:0"><path d="M22 39l11 11 21-23" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
     cell.style.cssText += "border-radius:10px;background:#1240e0";
+    cue("tick", t + [0.8, 2.35, 3.75][group] + index * 0.07, { step: group });
     tl.fromTo(cell, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3 }, t + [0.8, 2.35, 3.75][group] + index * 0.07);
     return cell;
   }));
@@ -59,6 +62,7 @@ function verifyScene(t) {
   [["POST /memos", "303  /memos/4?msg=created", "#ffd08a"], ["GET  /memos/4?msg=created", "200", "#a9bbff"], ["GET  3회 재요청", "메모 수 4 → 4", "#a9bbff"],
     ["POST /memos/4/delete", "303  /memos?msg=deleted", "#ffd08a"], ["GET  /memos/4", "404", "#ff9aa0"]].forEach(([request, answer, color], index) => {
     const at = t + 7 + index * 0.5, y = 100 + index * 58;
+    cue("pop", at + 0.2, { step: index });
     enter(text(term, 40, y, 28, request, "mono"), at, { y: 14 }, { duration: 0.25 });
     enter(text(term, 660, y, 28, `<b style="color:${color}">${answer}</b>`, "mono"), at + 0.2, { x: -24 }, { duration: 0.25 });
   });
@@ -132,10 +136,15 @@ function resultScene(t) {
     tl.to(node.lastChild, { fontSize: 60, duration: 0.8, ease: "power4.inOut" }, t + 0.2 + order);
     tl.to(node, { x: side * 1930, duration: 0.7, ease: "power4.inOut" }, t + 2.1 + order);
   });
+  cue("whoosh", t + 0.3);
+  cue("whoosh", t + 2.2);
   tl.set(root, { visibility: "visible" }, t + 1.5);
   tl.set(slots, { opacity: 0 }, t + 1.5);
   const BEAT = 1.6, start = t + 2.5, end = start + OPERATIONS.length * BEAT + 0.2;
   filmstrip(root, start, BEAT);
+  OPERATIONS.forEach((_, index) => cue("cut", start + index * BEAT, { step: index }));
+  cue("whoosh", end + 0.35);
+  cue("finale", end + 0.85);
   const finale = add(stage, "", { x: 0, y: 0, w: 1920, h: 1080 });
   finale.style.cssText += "background:#1240e0;z-index:9;color:#fff";
   const { x, w, h, top } = FILM;
