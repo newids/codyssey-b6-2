@@ -1,11 +1,11 @@
-"""시연 재생기(demo/motion)가 실제 앱과 같은 내용을 보여 주는지 확인한다."""
+"""시연 재생기(demo/player)가 실제 앱과 같은 내용을 보여 주는지 확인한다."""
 
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "demo" / "motion"), str(ROOT)]
+sys.path[:0] = [str(ROOT / "demo" / "player"), str(ROOT)]
 
 import tests  # noqa: E402, F401  앱보다 먼저 불러 테스트 전용 DB를 쓰게 한다
 
@@ -88,7 +88,7 @@ class MotionTest(unittest.TestCase):
 
     def test_generated_html_is_up_to_date(self):
         same = build_motion.OUTPUT.read_text(encoding="utf-8") == build_motion.render()
-        self.assertTrue(same, "python demo/motion/build_motion.py 를 다시 실행하세요")
+        self.assertTrue(same, "python demo/player/build_motion.py 를 다시 실행하세요")
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@ DB Browser for SQLite 로 `database.db` 를 열어 `memos` 테이블을 봐도 �
 
 온라인: <https://newids.github.io/codyssey-b6-2/> (`main` 에 푸시하면 테스트 통과 후 GitHub Actions 가 자동 배포)
 
-`demo/motion/index.html` 을 브라우저로 열면 평가 시연 과정을 한 단계씩 재생합니다. 서버를 켜지 않아도 됩니다.
+`demo/player/index.html` 을 브라우저로 열면 평가 시연 과정을 한 단계씩 재생합니다. 서버를 켜지 않아도 됩니다.
 왼쪽에는 브라우저 화면이나 터미널, 오른쪽에는 그 순간의 요청 기록, `memos` 테이블, 실행 중인 코드, SQL 이 나옵니다.
 
 | 탭 | 내용 | 1배속 재생 시간 |
@@ -69,22 +69,25 @@ DB Browser for SQLite 로 `database.db` 를 열어 `memos` 테이블을 봐도 �
 앱 코드, 시나리오, `template.html` 을 고쳤다면 다시 만듭니다.
 
 ```bash
-python demo/motion/build_motion.py
+python demo/player/build_motion.py
 ```
 
 ### 가이드 모션 그래픽
 
-[과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
+[과제 수행 가이드](docs/01-guide.md)의 0~7단계를 약 2분 15초짜리 애니메이션으로 보여 줍니다. 단계가 끝날 때마다 그 결과가 블록으로 쌓이고, 마지막에 완성된 앱 화면이 나옵니다.
 
-- 영상: `demo/guide/guide-motion.mp4` (1920×1080, 30fps, 소리 없음)
-- 온라인: <https://newids.github.io/codyssey-b6-2/guide/>
-- 웹: `demo/guide/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계)
+- 영상: `demo/video/guide-motion.mp4` (1920×1080, 30fps, 소리 없음)
+- 온라인: <https://newids.github.io/codyssey-b6-2/video/>
+- 웹: `demo/video/index.html` 을 브라우저로 열기 (Space 재생/일시 정지, ← → 이전/다음 단계)
 
 앱 화면, 응답 코드, 테이블 구조, 테스트 결과는 가이드의 명령을 임시 폴더에서 실행해 얻은 값입니다. 앱을 고쳐도 자동으로 바뀌지 않습니다.
+5단계의 비행 장면은 목록 화면을 같은 내용과 배치로 다시 그린 것입니다.
+움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 설명 8종을 참고해 GSAP으로 새로 작성했습니다.
+
 장면(`scenes-*.js`)을 고쳤다면 영상을 다시 만듭니다(Node.js, ffmpeg, playwright-core 필요).
 
 ```bash
-PLAYWRIGHT=/경로/playwright-core node demo/guide/render.cjs
+PLAYWRIGHT=/경로/playwright-core node demo/video/render.cjs
 ```
 
 ## 2. URL 구성
@@ -118,8 +121,8 @@ app/
 ├── templates/              # base, home, not_found, memos/{list,detail,form}.html
 └── static/style.css
 scripts/   # seed.py, inspect_db.py, prg_check.sh
-demo/motion/  # 시연 재생기 (index.html, 기록기, 시나리오, 템플릿)
-demo/guide/   # 가이드 모션 그래픽 (mp4, 웹 버전, 렌더러)
+demo/player/ # 시연 재생기 (index.html, 기록기, 시나리오, 템플릿)
+demo/video/  # 가이드 모션 그래픽 (mp4, 웹 버전, 렌더러)
 tests/     # 서비스 단위 테스트 + HTTP 흐름 테스트 + 재생기 테스트 (외부 라이브러리 없이)
 docs/      # 가이드 · 학습 노트 · 시연 대본 · 평가 답변 · 스크린샷
 ```

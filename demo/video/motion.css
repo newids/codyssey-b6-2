@@ -1,0 +1,76 @@
+:root{--ink:#0b1020;--mute:#525c7a;--bg:#eef2ff;--cell:#fff;--line:#b9c5f0;--blue:#1240e0;--blueT:#d5deff;
+--amber:#8a4b00;--amberT:#ffe0ad;--red:#c81e2b;--redT:#ffdfe1;
+--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Menlo,Consolas,"IBM Plex Sans KR","Apple SD Gothic Neo",monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:#fff;height:100vh;display:grid;grid-template-rows:1fr auto;font:16px var(--sans);overflow:hidden}
+#fit{position:relative;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);overflow:hidden;word-break:keep-all}
+#ctl{display:flex;gap:16px;align-items:center;padding:10px 20px}
+#ctl button{font:600 16px var(--sans);min-width:96px;min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+#ctl input{flex:1;min-width:0;accent-color:#8ea6ff}
+#ctl :focus-visible{outline:3px solid #8ea6ff;outline-offset:2px}
+#clock{font:15px var(--mono);white-space:nowrap}
+body.render{display:block}body.render #ctl{display:none}body.render #fit{width:1920px;height:1080px}
+/* 무대 요소는 모두 절대 좌표로 놓는다 */
+#stage div,#stage svg,#stage img{position:absolute}
+.scene{inset:0;visibility:hidden}
+.h{left:100px;top:64px;font-size:66px;line-height:1.2;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.cap{left:100px;top:158px;font-size:34px;line-height:1.4;color:var(--mute);white-space:nowrap}
+.mono{font-family:var(--mono);white-space:pre}
+.box{background:var(--cell);border:2px solid var(--line);border-radius:18px}
+.dark{background:var(--ink);color:#fff;border-radius:18px}
+.fill{background:var(--blue);color:#fff;border-radius:18px}
+.mid{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.row{display:flex;align-items:center;white-space:nowrap}
+#stage .row>*,#stage .mid>*{position:static}
+.shot{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#f6f7f9}
+.shot img{width:100%;display:block}
+.pill{border-radius:99px;font-weight:600}
+.am{background:var(--amberT);color:var(--amber)}.bl{background:var(--blueT);color:var(--blue)}.rd{background:var(--redT);color:var(--red)}
+.key{background:var(--cell);border:2px solid var(--line);border-radius:16px;font:600 44px var(--mono)}
+/* 단계의 결과가 오른쪽 탑의 블록이 된다 */
+.slot{left:1640px;width:190px;height:88px;border:2px solid var(--line);border-radius:14px}
+.blk{background:var(--blue);color:#fff;border-radius:18px;overflow:hidden;visibility:hidden;z-index:5}
+.blk .big{inset:0;font-size:84px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.blk .small{inset:0;font-size:25px;font-weight:600;opacity:0}
+#cover{inset:0;background:var(--blue);z-index:8}
+.mask{overflow:hidden}
+
+/* 글자를 치는 커서 */
+.caret{display:inline-block;width:.07em;height:.92em;margin-left:.06em;background:currentColor;vertical-align:-.1em;border-radius:2px}
+/* 0단계 입력창 */
+.glass{border-radius:66px;border:2px solid #fff;background-color:rgba(255,255,255,.62);backdrop-filter:blur(26px) saturate(1.3);overflow:hidden}
+.glass .glow{inset:0;background:linear-gradient(90deg,rgba(18,64,224,0),rgba(18,64,224,.16) 38%,rgba(18,64,224,.55) 78%,rgba(85,119,245,.95))}
+.glass .typed{left:56px;top:0;font-size:56px;font-weight:600;line-height:128px;letter-spacing:-.02em;white-space:pre}
+.glass .typed .caret{color:var(--blue)}
+.glass .save{right:18px;top:18px;width:150px;height:92px;border-radius:46px;background:var(--blue);color:#fff;font-size:34px}
+/* 입체 장면 */
+.deep,.flip{transform-style:preserve-3d}
+.face{backface-visibility:hidden;border-radius:34px}
+.shade{background:var(--ink);border-radius:18px}
+/* 4단계 */
+mark{color:inherit;border-radius:6px;padding:4px 6px;margin-left:-6px;background:linear-gradient(rgba(255,208,138,var(--tint,0)),rgba(255,208,138,var(--tint,0))) 0 0/0 100% no-repeat}
+.digits{height:120px;overflow:hidden;color:var(--blue)}
+.digits>span,.digits b{display:block}
+.digits b{font-size:110px;line-height:120px;height:120px;font-variant-numeric:tabular-nums}
+.glaze{left:0;top:-200px;width:260px;height:1100px;background:linear-gradient(90deg,rgba(142,166,255,0),rgba(142,166,255,.38),rgba(142,166,255,0))}
+/* 5단계: 앱 화면을 app/static/style.css 의 색과 크기로 다시 그린 것 */
+.tour{overflow:hidden;border-radius:18px;background:linear-gradient(160deg,#1a2a6c,#0b1020 70%);perspective:1500px;perspective-origin:50% 40%}
+.page{transform-origin:0 0;background:#f6f7f9;border-radius:14px;color:#1f2933;font:500 24px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",var(--sans);white-space:nowrap}
+.p-head{left:0;top:0;width:1600px;height:107px;background:#fff;border-bottom:2px solid #dde2e8;border-radius:14px 14px 0 0}
+.p-brand{font-weight:700;line-height:44px}
+.p-link{color:#2f6fed;line-height:44px}
+.p-title{font-size:50px;font-weight:700;line-height:70px}
+.p-main,.p-btn{display:flex;align-items:center;justify-content:center;border-radius:14px}
+.p-main{background:#2f6fed;color:#fff}
+.p-btn,.p-field,.p-row{background:#fff;border:2px solid #dde2e8}
+.p-field{border-radius:14px;padding:0 20px;line-height:70px;color:#6b7785}
+.p-row{display:flex;align-items:center;border-radius:18px;padding:0 26px}
+.p-row b{font-weight:600}
+.p-row i{font:500 19px/36px inherit;font-style:normal;font-size:19px;padding:8px 12px;margin-right:16px;border-radius:20px;background:#eaf1fe;color:#2f6fed}
+.p-row small{font-size:22px;color:#6b7785;margin-left:20px}
+.p-row u{margin-left:auto;text-decoration:none;font-size:22px;padding:13px 16px;border:2px solid #dde2e8;border-radius:12px}
+.haze{backdrop-filter:blur(9px);mask-image:linear-gradient(#000,transparent)}
+/* 결과 */
+.film{background:var(--ink);overflow:hidden}
+.glyph{display:inline-block}

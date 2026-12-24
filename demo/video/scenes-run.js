@@ -1,22 +1,60 @@
-/* 5~7단계와 결과: 템플릿, PRG·404·검증, 테스트, 완성된 앱 */
+/* 5~6단계: 템플릿, PRG·404·검증 */
+
+/* 목록 화면(app/templates/memos/list.html)의 요소. 자리와 내용은 shots/list.png 와 같다. [x, y, w, h, 모양, 내용, 내려앉는 시각] */
+const PAGE_PARTS = [
+  [38, 28, 300, 44, "p-brand", "나의 메모 앱", 0.9], [1281, 28, 100, 44, "p-link", "메모 목록", 1.25], [1395, 19, 166, 67, "p-main", "새 메모 작성", 1.45],
+  [224, 196, 400, 70, "p-title", "메모 목록", 1.75], [1209, 200, 167, 68, "p-main", "새 메모 작성", 2.05],
+  [224, 335, 1049, 76, "p-field", "제목 또는 내용으로 검색", 2.35], [1286, 335, 90, 76, "p-btn", "검색", 2.55],
+  ...[["<i>중요</i>FastAPI 핵심 키워드", "22:53"], ["PRG 패턴 정리", "22:54"], ["내일 할 일", "22:53"], ["오늘 배운 것 정리", "22:53"]].map(([title, time], index) =>
+    [224, 437 + index * 105.3, 1152, 92, "p-row", `<b>${title}</b><small>2026-12-23 ${time}</small><u>상세보기</u>`, 2.85 + index * 0.3]),
+];
+/* [시각, 바라보는 점 x, y, 배율, 앞뒤 기울기, 회전] */
+const TOUR_PATH = [[0, 330, 190, 1.75, 58, -20], [1.7, 1080, 250, 1.7, 55, -9], [3.4, 720, 600, 1.5, 47, 9], [5, 800, 512, 0.71, 0, 0]];
+
+/* 지나온 점들을 멈추지 않고 부드럽게 잇는다 */
+function tourAt(time) {
+  const index = Math.min(TOUR_PATH.length - 2, Math.max(0, TOUR_PATH.findLastIndex(([at]) => at <= time)));
+  const [from, to] = [TOUR_PATH[index], TOUR_PATH[index + 1]], span = to[0] - from[0], p = clamp01((time - from[0]) / span);
+  const slope = (key, k) => (key === 0 || key === TOUR_PATH.length - 1 ? 0 : (TOUR_PATH[key + 1][k] - TOUR_PATH[key - 1][k]) / (TOUR_PATH[key + 1][0] - TOUR_PATH[key - 1][0]));
+  return [1, 2, 3, 4, 5].map((k) => (2 * p ** 3 - 3 * p ** 2 + 1) * from[k] + (p ** 3 - 2 * p ** 2 + p) * span * slope(index, k)
+    + (3 * p ** 2 - 2 * p ** 3) * to[k] + (p ** 3 - p ** 2) * span * slope(index + 1, k));
+}
+
+/* 화면 위를 낮게 날며 훑는다. 떠 있던 요소가 카메라가 지나가는 순서대로 제 그림자 위에 내려앉는다 */
+function pageTour(root, at) {
+  const HIGH = 95, FALL = 0.8;
+  const view = add(root, "tour", { x: 100, y: 224, w: 1460, h: 756 });
+  const page = add(view, "page deep", { x: 0, y: 0, w: 1600, h: 1024 }, '<div class="p-head"></div>');
+  const parts = PAGE_PARTS.map(([x, y, w, h, look, html, land]) => {
+    const [shade, body] = ["p-shade", ""].map((extra) => add(page, `${look} ${extra}`, { x, y, w, h }, html));
+    return { shade, body, land };
+  });
+  const haze = add(view, "haze", { x: 0, y: 0, w: 1460, h: 330 });
+  enter(view, at, { y: 40 }, { duration: 0.4 });
+  drive(at, 5.4, (time) => {
+    const [x, y, zoom, tilt, turn] = tourAt(time);
+    page.style.transform = `translate(730px,378px) scale(${zoom}) rotateX(${tilt}deg) rotateZ(${turn}deg) translate(${-x}px,${-y}px)`;
+    haze.style.opacity = clamp01(tilt / 40);
+    parts.forEach(({ shade, body, land }) => {
+      const height = HIGH * (1 - easeFall(seg(time, land - FALL, FALL)));
+      const seen = seg(time, land - FALL - 0.45, 0.35);
+      body.style.opacity = seen;
+      body.style.transform = `translateZ(${height + 1}px)`;
+      shade.style.transform = `translate(${height * 0.22}px,${height * 0.3}px) scale(${1 + height * 0.0011})`;
+      shade.style.filter = `brightness(0) blur(${2 + height * 0.09}px)`;
+      shade.style.opacity = height < 1 ? 0 : seen * Math.min(0.22, 0.08 + height * 0.0016);
+    });
+  });
+  const tag = add(root, "pill bl mid", { x: 1130, y: 60, w: 430, h: 72 }, `<b class="mono" style="font-size:26px">{% extends "base.html" %}</b>`);
+  enter(tag, at + 0.3, { y: 16 });
+  return [view, tag];
+}
+
 function templateScene(t) {
-  const root = scene(t, "5단계. 템플릿", [[0, "base.html의 머리 부분을 모든 화면이 함께 쓴다"], [4, "입력칸의 name이 함수의 파라미터 이름과 같아야 값이 도착한다"], [9, "삭제는 링크(GET)가 아니라 POST 버튼으로 보낸다"]]);
-  const W = 460, HEAD = Math.round(W * 0.067);
-  const first = ["list", "detail", "new"].map((name, index) => {
-    const x = 100 + index * 500;
-    const body = shot(root, name, x, 420, W);
-    enter(body, t + 1.5 + index * 0.12, { y: 120 });
-    const head = add(root, "mask", { x: x + 2, y: 422, w: W - 4, h: HEAD }, `<img src="shots/${name}.png" alt="" style="left:0;top:0;width:${W - 4}px">`);
-    head.style.zIndex = 2;
-    head.style.outline = "4px solid var(--blue)";
-    // 하나로 겹쳐 있던 머리가 세 화면으로 갈라진다
-    tl.fromTo(head, { opacity: 0, x: 600 - x, y: -110, scale: 1.4 }, { opacity: 1, duration: 0.4 }, t + 0.4);
-    tl.to(head, { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power4.inOut" }, t + 1.4);
-    return [body, head];
-  }).flat();
-  const label = text(root, 100, 760, 30, '<span class="mono">{% extends "base.html" %}</span>');
-  enter(label, t + 2.3);
-  leave([...first, label], t + 3.7);
+  const root = scene(t, "5단계. 템플릿", [[0, "base.html이 깔아 둔 틀 위에 목록 화면의 내용이 내려앉는다"], [7, "입력칸의 name이 함수의 파라미터 이름과 같아야 값이 도착한다"], [12, "삭제는 링크(GET)가 아니라 POST 버튼으로 보낸다"]]);
+  const tour = pageTour(root, t + 0.2);
+  leave(tour, t + 6.6);
+  t += 3;
 
   const form = add(root, "box", { x: 100, y: 250, w: 620, h: 700 });
   const code = add(root, "dark", { x: 900, y: 250, w: 660, h: 700 });
@@ -128,66 +166,3 @@ function requestScene(t) {
   return settle(root, 6, "새로고침해도 메모는 4건", "PRG, 404", t + 20);
 }
 
-function verifyScene(t) {
-  const root = scene(t, "7단계. 검증", [[0, "자동 테스트를 돌리고, 실제 서버에 curl로 한 번 더 확인한다"]]);
-  let order = 0;
-  [["화면 요청", 11], ["서비스", 7], ["시연 재생기", 10]].forEach(([name, count], row) => {
-    const y = 250 + row * 92;
-    enter(text(root, 100, y + 14, 32, `<b>${name}</b>`), t + 0.4 + row * 0.15);
-    for (let index = 0; index < count; index += 1, order += 1) {
-      const cell = add(root, "", { x: 330 + index * 90, y, w: 76, h: 76 }, '<svg width="76" height="76" style="left:0;top:0"><path d="M22 39l11 11 21-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      cell.style.cssText += "border-radius:14px;background:#1240e0";
-      tl.fromTo(cell, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3 }, t + 0.8 + order * 0.075);
-    }
-    enter(text(root, 1350, y + 10, 38, `<b>${count}개</b>`), t + 1.2 + order * 0.075, { x: -20 });
-  });
-  const term = add(root, "dark", { x: 100, y: 560, w: 1460, h: 410 });
-  enter(term, t + 3.3);
-  type(text(term, 40, 32, 28, '<span style="color:#8ea6ff">$</span> ./scripts/prg_check.sh', "mono"), t + 3.7, 0.6);
-  [["POST /memos", "303  /memos/4?msg=created", "#ffd08a"], ["GET  /memos/4?msg=created", "200", "#a9bbff"], ["GET  3회 재요청", "메모 수 4 → 4", "#a9bbff"],
-    ["POST /memos/4/delete", "303  /memos?msg=deleted", "#ffd08a"], ["GET  /memos/4", "404", "#ff9aa0"]].forEach(([request, answer, color], index) => {
-    const at = t + 4.5 + index * 0.5, y = 100 + index * 58;
-    enter(text(term, 40, y, 28, request, "mono"), at, { y: 14 }, { duration: 0.25 });
-    enter(text(term, 660, y, 28, `<b style="color:${color}">${answer}</b>`, "mono"), at + 0.2, { x: -24 }, { duration: 0.25 });
-  });
-  return settle(root, 7, "테스트 28개 통과", "검증", t + 8.6);
-}
-
-function resultScene(t) {
-  const root = add(stage, "scene");
-  tl.set(root, { visibility: "visible" }, t);
-  tl.set(slots, { opacity: 0 }, t);
-  // 완성된 탑이 왼쪽 앞으로 나온다
-  blocks.forEach((node, index) => {
-    const w = 400, h = 100, gap = 8;
-    tl.to(node, { left: 100, top: 976 - (index + 1) * h - index * gap, width: w, height: h, duration: 0.8, ease: "power4.inOut" }, t + 0.2 + (7 - index) * 0.04);
-    tl.to(node.lastChild, { fontSize: 38, duration: 0.8, ease: "power4.inOut" }, t + 0.2 + (7 - index) * 0.04);
-  });
-  const operations = [["filled", "등록"], ["list", "목록"], ["detail", "상세"], ["edit", "수정"], ["deleted", "삭제"]];
-  const beat = 1.35, first = t + 1.3;
-  operations.forEach(([name, label], index) => {
-    const at = first + index * beat;
-    const view = shot(root, name, 580, 116, 1240);
-    view.style.zIndex = index;
-    tl.fromTo(view, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.45 }, at);
-    const word = add(root, "mid", { x: 580 + index * 252, y: 934, w: 232, h: 84 }, `<b style="font-size:40px">${label}</b>`);
-    word.style.borderRadius = "14px";
-    tl.fromTo(word, { backgroundColor: "#ffffff", color: "#525c7a", opacity: 0 }, { opacity: 1, duration: 0.3 }, first - 0.3 + index * 0.05);
-    tl.to(word, { backgroundColor: "#1240e0", color: "#ffffff", duration: 0.2 }, at);
-  });
-  const end = first + operations.length * beat + 0.3;
-  const finale = add(stage, "", { x: 0, y: 0, w: 1920, h: 1080 });
-  finale.style.cssText += "background:#1240e0;z-index:9;color:#fff";
-  tl.fromTo(finale, { clipPath: "inset(112px 1420px 104px 100px round 18px)", visibility: "hidden" }, { clipPath: "inset(0px 0px 0px 0px round 0px)", visibility: "visible", duration: 0.8, ease: "power4.inOut" }, end);
-  const mask = add(finale, "mask", { x: 130, y: 330, w: 1700, h: 230 });
-  const title = text(mask, 0, 0, 180, "메모 앱 완성");
-  Object.assign(title.style, { fontWeight: 700, letterSpacing: "-.03em", lineHeight: "230px" });
-  tl.fromTo(title, { y: 240 }, { y: 0, duration: 0.9, ease: "power4.out" }, end + 0.6);
-  enter(text(finale, 140, 610, 44, "등록, 목록, 상세, 수정, 삭제 동작"), end + 1, { y: 24 });
-  enter(text(finale, 140, 684, 44, "테스트 28개 통과, 제출 체크리스트 10개 완료"), end + 1.15, { y: 24 });
-  tl.set({}, {}, end + 5);
-}
-
-const chapters = [];
-[domainScene, setupScene, databaseScene, modelScene, layerScene, templateScene, requestScene, verifyScene, resultScene]
-  .reduce((at, build) => { chapters.push(at); return build(at); }, openingScene());

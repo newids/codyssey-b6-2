@@ -1,6 +1,6 @@
 /* index.html 을 프레임 단위로 찍어 guide-motion.mp4 를 만든다.
-     PLAYWRIGHT=<playwright-core 경로> [CHROME=<실행 파일>] node demo/guide/render.cjs
-     node demo/guide/render.cjs --still 3,12.5 <폴더>   # 확인용 정지 화면 */
+     PLAYWRIGHT=<playwright-core 경로> [CHROME=<실행 파일>] node demo/video/render.cjs
+     node demo/video/render.cjs --still 3,12.5 <폴더>   # 확인용 정지 화면 */
 const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");

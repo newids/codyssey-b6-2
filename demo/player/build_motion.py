@@ -1,6 +1,6 @@
 """시연 재생기 생성기.
 
-    python demo/motion/build_motion.py      # demo/motion/index.html 을 다시 만든다 (가상환경에서 실행)
+    python demo/player/build_motion.py      # demo/player/index.html 을 다시 만든다 (가상환경에서 실행)
 
 시연 시나리오(scenario.py)를 실제 앱으로 실행하면서 화면, 요청, SQL, 테이블을 기록하고,
 그 기록을 template.html에 넣어 파일 하나짜리 HTML을 만든다.
